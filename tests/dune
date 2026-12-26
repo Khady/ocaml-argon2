@@ -1,3 +1,10 @@
 (tests
  (names argon2d argon2i argon2id generic)
+ (modules argon2d argon2i argon2id generic)
+ (libraries argon2))
+
+(test
+ (name native_link)
+ (modules native_link)
+ (modes native)
  (libraries argon2))

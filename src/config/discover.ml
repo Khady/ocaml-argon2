@@ -24,6 +24,14 @@ let () =
             | Some deps -> deps)
       in
 
-      ([ "-ccopt"; "-Wl,--no-as-needed" ]) 
-      @ concat_map (fun flag -> [ "-cclib"; flag ]) conf.libs
+      (* Ctypes looks up the symbols at runtime. Keep libargon2 in the
+         executable's dependencies without changing linker state elsewhere. *)
+      let retain = "-Wl,--push-state,--no-as-needed" in
+      let restore = "-Wl,--pop-state" in
+      let libs =
+        if C.c_test c ~link_flags:[ retain; restore ] "int main(void) { return 0; }"
+        then retain :: conf.libs @ [ restore ]
+        else conf.libs
+      in
+      concat_map (fun flag -> [ "-cclib"; flag ]) libs
       |> C.Flags.write_sexp "flags.sexp")
